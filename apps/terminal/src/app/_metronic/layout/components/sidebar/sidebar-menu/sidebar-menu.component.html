@@ -120,6 +120,18 @@
         <div class="menu-item">
           <a
             class="menu-link without-sub"
+            (click)="navigateTo($event, '/ai-assistant')"
+            [class.active]="isActive('/ai-assistant')"
+          >
+            <span class="menu-bullet"
+              ><span class="bullet bullet-dot"></span
+            ></span>
+            <span class="menu-title">AI Assistant (RAG)</span>
+          </a>
+        </div>
+        <div class="menu-item">
+          <a
+            class="menu-link without-sub"
             (click)="navigateTo($event, '/tickets')"
             [class.active]="isActive('/tickets')"
           >

@@ -56,6 +56,13 @@ const Routing: Routes = [
       import('./companies/companies.routes').then((m) => m.companyRoutes),
   },
   {
+    path: 'ai-assistant',
+    loadComponent: () =>
+      import('./ai-assistant/ai-assistant.component').then(
+        (m) => m.AiAssistantComponent,
+      ),
+  },
+  {
     path: 'crafted/widgets',
     loadChildren: () =>
       import('../modules/widgets-examples/widgets-examples.module').then(

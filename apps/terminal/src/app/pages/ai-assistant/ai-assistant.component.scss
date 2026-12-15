@@ -1,0 +1,102 @@
+.ai-workspace {
+  min-height: calc(100vh - 150px);
+}
+
+.ai-chat-card {
+  border-radius: 0.9rem;
+  overflow: hidden;
+}
+
+.ai-header,
+.ai-footer {
+  background: var(--bs-card-bg);
+  border-color: var(--bs-border-color) !important;
+}
+
+.ai-avatar-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #009ef7 0%, #3e97ff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 158, 247, 0.25);
+}
+
+.ai-hero-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 1rem;
+  background: rgba(var(--bs-primary-rgb), 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-messages-scroll,
+.ai-inspector-scroll {
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+.ai-prompt-card {
+  background: var(--bs-tertiary-bg, rgba(var(--bs-primary-rgb), 0.04));
+  border-color: var(--bs-border-color) !important;
+  color: var(--bs-body-color);
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: var(--bs-primary) !important;
+    background: rgba(var(--bs-primary-rgb), 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.ai-user-bubble {
+  max-width: 82%;
+  background: linear-gradient(135deg, #009ef7 0%, #2b88ff 100%);
+  color: #ffffff;
+}
+
+.ai-assistant-card {
+  background: var(--bs-tertiary-bg, rgba(var(--bs-primary-rgb), 0.04));
+  border-color: var(--bs-border-color) !important;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: rgba(var(--bs-primary-rgb), 0.5) !important;
+  }
+}
+
+.ai-assistant-selected {
+  border-color: var(--bs-primary) !important;
+  box-shadow: 0 0 0 2px rgba(var(--bs-primary-rgb), 0.18);
+}
+
+.ai-citation-chip {
+  max-width: 100%;
+  background: var(--bs-card-bg);
+  border-color: var(--bs-border-color) !important;
+}
+
+.ai-thinking-card {
+  background: rgba(var(--bs-primary-rgb), 0.08);
+  border-color: rgba(var(--bs-primary-rgb), 0.25) !important;
+}
+
+.ai-chunk-card {
+  background: var(--bs-tertiary-bg, rgba(var(--bs-primary-rgb), 0.03));
+  border-color: var(--bs-border-color) !important;
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--bs-primary) !important;
+  }
+}
+
+.ai-input {
+  border-radius: 0.65rem;
+}

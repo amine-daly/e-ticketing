@@ -89,3 +89,15 @@ apps/safra/.angular/
 
 # Personal / local only
 docs/resume-dali-amine.tex
+cover_letter_*.tex
+cv_*.tex
+job-search/
+resume/
+coverletter/
+reports/
+.agent/
+.playwright-mcp/
+customs-training-api/
+nestjs-reservation-demo/
+*.keystore
+*.jks

@@ -1,0 +1,247 @@
+<div class="ai-workspace row g-5">
+  <!-- Left / Main Chat & Copilot Pane -->
+  <div class="col-xl-7 col-lg-7">
+    <div class="card card-flush ai-chat-card shadow-sm h-100 d-flex flex-column">
+      <!-- Header -->
+      <div class="card-header ai-header border-bottom py-4 px-6">
+        <div class="d-flex align-items-center gap-3">
+          <div class="ai-avatar-badge">
+            <i class="ki-duotone ki-technology-4 fs-2 text-white">
+              <span class="path1"></span><span class="path2"></span><span class="path3"></span>
+            </i>
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <h3 class="fw-bold text-gray-900 mb-0 fs-5">Operations AI Copilot</h3>
+              <span class="badge badge-light-success fs-8 fw-semibold">
+                <span class="bullet bullet-dot bg-success me-1"></span>RAG + Gemini
+              </span>
+            </div>
+            <div class="text-muted fs-8 mt-1">
+              Tenant-isolated vector retrieval over live trips, fleet &amp; platform rules
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-sm btn-light-primary fw-semibold"
+            [disabled]="ingesting || loading"
+            (click)="reindex()"
+          >
+            <span *ngIf="ingesting" class="spinner-border spinner-border-sm me-1"></span>
+            {{ ingesting ? 'Indexing...' : 'Re-index Data' }}
+          </button>
+          <button
+            *ngIf="messages.length > 0"
+            type="button"
+            class="btn btn-sm btn-light-danger fw-semibold"
+            [disabled]="loading"
+            (click)="clearChat()"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Status / Error Banners -->
+      <div *ngIf="ingestStatus || error" class="px-6 pt-4">
+        <div *ngIf="ingestStatus" class="alert alert-success d-flex align-items-center py-2 px-4 mb-0 fs-8">
+          <span class="fw-semibold">
+            Indexed {{ ingestStatus.chunksIndexed }} vector chunks for tenant
+            <code class="mx-1">{{ ingestStatus.tenantId }}</code>
+            ({{ ingestStatus.embeddingModel }})
+          </span>
+        </div>
+        <div *ngIf="error" class="alert alert-danger py-2 px-4 mb-0 mt-2 fs-8">
+          {{ error }}
+        </div>
+      </div>
+
+      <!-- Conversation Thread -->
+      <div class="card-body ai-messages-scroll p-6 flex-grow-1">
+        <!-- Welcome Empty State -->
+        <div *ngIf="messages.length === 0 && !loading" class="ai-empty-state text-center py-8 px-4">
+          <div class="ai-hero-icon mx-auto mb-4">
+            <i class="ki-duotone ki-abstract-26 fs-2tx text-primary">
+              <span class="path1"></span><span class="path2"></span>
+            </i>
+          </div>
+          <h4 class="fw-bold text-gray-900 mb-2">Ask anything about your operations</h4>
+          <p class="text-muted fs-7 mw-450px mx-auto mb-6">
+            Queries are embedded with Gemini, filtered strictly by your active company tenant,
+            and answered with grounded citations.
+          </p>
+
+          <div class="row g-3 text-start">
+            <div class="col-md-4" *ngFor="let prompt of quickPrompts">
+              <button
+                type="button"
+                class="ai-prompt-card w-100 text-start p-4 rounded border"
+                (click)="askSample(prompt.question)"
+              >
+                <span class="badge badge-light-primary fs-9 mb-2">{{ prompt.category }}</span>
+                <div class="fw-semibold text-gray-800 fs-7 lh-sm">{{ prompt.title }}</div>
+                <div class="text-muted fs-8 mt-1 text-truncate">{{ prompt.question }}</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div *ngFor="let msg of messages; let i = index" class="mb-5">
+          <!-- User Bubble -->
+          <div *ngIf="msg.role === 'user'" class="d-flex justify-content-end">
+            <div class="ai-user-bubble px-4 py-3 rounded-3 shadow-xs">
+              <div class="fs-7 fw-medium">{{ msg.text }}</div>
+            </div>
+          </div>
+
+          <!-- Assistant Card -->
+          <div *ngIf="msg.role === 'assistant' && msg.response" class="d-flex justify-content-start">
+            <div
+              class="ai-assistant-card w-100 rounded-3 border p-4"
+              [class.ai-assistant-selected]="selectedResponse === msg.response"
+              (click)="selectResponse(msg.response)"
+            >
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge badge-primary fs-8">{{ msg.response.tenantId }}</span>
+                  <span class="badge badge-light-info fs-8">{{ msg.response.model }}</span>
+                </div>
+                <span
+                  class="badge fs-8"
+                  [ngClass]="confidenceBadgeClass(msg.response.confidence)"
+                >
+                  Confidence: {{ msg.response.confidence }}
+                </span>
+              </div>
+
+              <div class="text-gray-800 fs-7 lh-lg mb-3" style="white-space: pre-line;">
+                {{ msg.response.answer }}
+              </div>
+
+              <div *ngIf="msg.response.citations?.length" class="border-top pt-3 mt-2">
+                <div class="text-muted fs-8 fw-semibold text-uppercase mb-2">
+                  Grounded Citations ({{ msg.response.citations.length }})
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <div
+                    *ngFor="let c of msg.response.citations"
+                    class="ai-citation-chip px-3 py-2 rounded border"
+                  >
+                    <span class="badge badge-light-dark fs-9 me-1">{{ c.sourceType }}</span>
+                    <span class="fw-semibold fs-8 text-gray-800">{{ c.title }}</span>
+                    <div class="text-muted fs-9 mt-1" *ngIf="c.snippet">{{ c.snippet }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thinking Indicator -->
+        <div *ngIf="loading" class="ai-thinking-card rounded-3 border p-4">
+          <div class="d-flex align-items-center gap-3">
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+            <div>
+              <div class="fw-semibold text-gray-800 fs-7">Running RAG Pipeline...</div>
+              <div class="text-muted fs-8">
+                1. Embedding query → 2. Filtering tenant vectors → 3. Generating Gemini structured JSON
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Composer -->
+      <div class="card-footer ai-footer border-top p-4">
+        <form (ngSubmit)="submit()" class="d-flex align-items-center gap-3">
+          <input
+            type="text"
+            class="form-control form-control-solid ai-input"
+            name="question"
+            [(ngModel)]="question"
+            placeholder="Ask about scheduled trips, bus capacity, express routes, or booking rules..."
+            [disabled]="loading"
+          />
+          <button
+            type="submit"
+            class="btn btn-primary px-6 fw-semibold text-nowrap"
+            [disabled]="loading || !question.trim()"
+          >
+            {{ loading ? 'Thinking...' : 'Send' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right / RAG Retrieval Inspector Pane -->
+  <div class="col-xl-5 col-lg-5">
+    <div class="card card-flush shadow-sm h-100 d-flex flex-column">
+      <div class="card-header border-bottom py-4 px-6">
+        <div>
+          <h3 class="fw-bold text-gray-900 mb-0 fs-5">RAG Retrieval Inspector</h3>
+          <span class="text-muted fs-8">
+            Live vector similarity scores &amp; tenant-scoped context chunks
+          </span>
+        </div>
+        <span *ngIf="selectedResponse" class="badge badge-light-primary fs-8">
+          Top-{{ selectedResponse.retrievedChunks?.length || 0 }} Chunks
+        </span>
+      </div>
+
+      <div class="card-body ai-inspector-scroll p-6 flex-grow-1">
+        <!-- Pipeline Flow Pills -->
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-5 pb-4 border-bottom">
+          <span class="badge badge-light fs-8">1. Embed</span>
+          <span class="text-muted fs-8">→</span>
+          <span class="badge badge-light fs-8">2. Tenant Filter</span>
+          <span class="text-muted fs-8">→</span>
+          <span class="badge badge-light fs-8">3. Cosine Top-K</span>
+          <span class="text-muted fs-8">→</span>
+          <span class="badge badge-light fs-8">4. Gemini JSON</span>
+        </div>
+
+        <div *ngIf="!selectedResponse" class="text-center py-12 text-muted">
+          <div class="fw-semibold fs-6 text-gray-700 mb-1">No query inspected yet</div>
+          <div class="fs-8">
+            Ask a question on the left to inspect the exact MongoDB vector chunks and similarity scores passed to Gemini.
+          </div>
+        </div>
+
+        <div *ngIf="selectedResponse">
+          <div
+            *ngFor="let chunk of selectedResponse.retrievedChunks; let idx = index"
+            class="ai-chunk-card border rounded-3 p-4 mb-3"
+          >
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge badge-light-dark fs-9">#{{ idx + 1 }}</span>
+                <span class="badge fs-9" [ngClass]="sourceBadgeClass(chunk.sourceType)">
+                  {{ chunk.sourceType }}
+                </span>
+              </div>
+              <span class="fw-bold fs-8 text-primary">
+                {{ (chunk.score * 100) | number: '1.0-1' }}% match
+              </span>
+            </div>
+
+            <div class="progress h-5px mb-3 bg-light">
+              <div
+                class="progress-bar bg-primary"
+                role="progressbar"
+                [style.width.%]="scorePercent(chunk.score)"
+              ></div>
+            </div>
+
+            <div class="fw-bold text-gray-900 fs-7 mb-1">{{ chunk.title }}</div>
+            <div class="text-gray-700 fs-8 lh-base">{{ chunk.content }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -3,6 +3,8 @@ package com.eticketing.app.ticket;
 import com.eticketing.app.common.TargetInput;
 import com.eticketing.app.currency.CurrencyRepository;
 import com.eticketing.app.currency.CurrencyType;
+import com.eticketing.app.kafka.BookingEventProducer;
+import com.eticketing.app.kafka.event.BookingEventType;
 import com.eticketing.app.ticket.dto.GroupBookingRequest;
 import com.eticketing.app.ticket.dto.GroupSeatUpdateRequest;
 import com.eticketing.app.trip.*;
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -54,6 +57,22 @@ public class BookingService {
     private final SeatOccupancyService seatOccupancyService;
     private final CurrencyRepository currencyRepository;
     private final BookingEmailNotifier bookingEmailNotifier;
+
+    @Autowired(required = false)
+    private BookingEventProducer bookingEventProducer;
+
+    private void emitBookingEvent(
+            BookingEventType eventType,
+            String tripId,
+            String orderId,
+            String ticketId,
+            String ticketReference,
+            String companyId,
+            int seatCount) {
+        if (bookingEventProducer != null) {
+            bookingEventProducer.publish(eventType, tripId, orderId, ticketId, ticketReference, companyId, seatCount);
+        }
+    }
 
     // ════════════════════════════════════════════════════════════════════
     // CREATE BOOKING
@@ -354,6 +373,15 @@ public class BookingService {
         if (saved.getOrderId() == null || saved.getOrderId().isBlank()) {
             bookingEmailNotifier.sendTicketConfirmationEmail(saved.getId());
         }
+        emitBookingEvent(
+                BookingEventType.BOOKING_CONFIRMED,
+                saved.getTripId(),
+                saved.getOrderId(),
+                saved.getId(),
+                saved.getReference(),
+                saved.getTarget() != null ? saved.getTarget().getCompany() : null,
+                1
+        );
         return saved;
     }
 
@@ -376,7 +404,17 @@ public class BookingService {
         ticket.setStatus(TicketStatusEnum.BOARDED);
         ticket.setScannedAt(now);
         ticket.setScannedBy(StringUtils.trimToNull(agentUserId));
-        return ticketRepository.save(ticket);
+        TicketType saved = ticketRepository.save(ticket);
+        emitBookingEvent(
+                BookingEventType.TICKET_BOARDED,
+                saved.getTripId(),
+                saved.getOrderId(),
+                saved.getId(),
+                saved.getReference(),
+                ticketCompanyId,
+                1
+        );
+        return saved;
     }
 
     /**
@@ -472,6 +510,15 @@ public class BookingService {
         refundRepository.save(refund);
 
         LOG.info("Ticket {} cancelled. Refund created for amount={} {}", ticketId, ticket.getAppliedPrice(), ticket.getCurrency());
+        emitBookingEvent(
+                BookingEventType.BOOKING_CANCELLED,
+                saved.getTripId(),
+                saved.getOrderId(),
+                saved.getId(),
+                saved.getReference(),
+                saved.getTarget() != null ? saved.getTarget().getCompany() : null,
+                1
+        );
         return saved;
     }
 
@@ -847,6 +894,15 @@ public class BookingService {
 
         // Fire-and-forget confirmation email for the order
         bookingEmailNotifier.sendOrderConfirmationEmail(savedOrder.getId());
+        emitBookingEvent(
+                BookingEventType.BOOKING_CONFIRMED,
+                savedOrder.getTripId(),
+                savedOrder.getId(),
+                null,
+                null,
+                savedOrder.getTarget() != null ? savedOrder.getTarget().getCompany() : null,
+                tickets.size()
+        );
         return savedOrder;
     }
 
@@ -927,7 +983,17 @@ public class BookingService {
 
         order.setStatus(OrderStatusEnum.CANCELLED);
         order.setCancelledAt(now);
-        return orderRepository.save(order);
+        OrderType savedOrder = orderRepository.save(order);
+        emitBookingEvent(
+                BookingEventType.BOOKING_CANCELLED,
+                savedOrder.getTripId(),
+                savedOrder.getId(),
+                null,
+                null,
+                savedOrder.getTarget() != null ? savedOrder.getTarget().getCompany() : null,
+                cancelledTickets.size()
+        );
+        return savedOrder;
     }
 
     /**

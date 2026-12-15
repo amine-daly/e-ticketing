@@ -1,8 +1,11 @@
 package com.eticketing.app.ticket;
 
+import com.eticketing.app.kafka.BookingEventProducer;
+import com.eticketing.app.kafka.event.BookingEventType;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -25,6 +28,9 @@ public class OrderExpiryWorker {
     private final TicketRepository ticketRepository;
     private final SeatReservationService seatReservationService;
     private final SeatOccupancyService seatOccupancyService;
+
+    @Autowired(required = false)
+    private BookingEventProducer bookingEventProducer;
 
     /**
      * Runs every 60 seconds. Finds all PENDING orders whose expiresAt has
@@ -90,6 +96,18 @@ public class OrderExpiryWorker {
         order.setStatus(OrderStatusEnum.EXPIRED);
         order.setExpiresAt(now);
         orderRepository.save(order);
+
+        if (bookingEventProducer != null && !expiredTickets.isEmpty()) {
+            bookingEventProducer.publish(
+                    BookingEventType.HOLD_EXPIRED,
+                    order.getTripId(),
+                    order.getId(),
+                    null,
+                    null,
+                    order.getTarget() != null ? order.getTarget().getCompany() : null,
+                    expiredTickets.size()
+            );
+        }
     }
 
     private void expireStandaloneTicket(TicketType ticket, Instant now) {
@@ -101,5 +119,17 @@ public class OrderExpiryWorker {
         seatReservationService.releaseSeats(ticket.getTripId(), ticket.getSegmentIds(), ticket.getExpressSegmentId());
         LOG.info("EXPIRY_WORKER: expired standalone ticket {} and released seats on trip {}",
                 ticket.getId(), ticket.getTripId());
+
+        if (bookingEventProducer != null) {
+            bookingEventProducer.publish(
+                    BookingEventType.HOLD_EXPIRED,
+                    ticket.getTripId(),
+                    ticket.getOrderId(),
+                    ticket.getId(),
+                    ticket.getReference(),
+                    ticket.getTarget() != null ? ticket.getTarget().getCompany() : null,
+                    1
+            );
+        }
     }
 }

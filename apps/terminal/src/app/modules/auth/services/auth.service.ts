@@ -7,6 +7,7 @@ import {
   map,
   of,
   switchMap,
+  throwError,
 } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
@@ -106,10 +107,6 @@ export class AuthService {
           localStorage.setItem('accessToken', res.token);
           return this.getCurrentAccount();
         }),
-        catchError(() => {
-          this.isLoading.next(false);
-          return of(undefined);
-        }),
         map((accounts) => {
           const companyAccounts = filterCompanyAccounts(accounts);
           this.accounts.next(companyAccounts);
@@ -119,6 +116,11 @@ export class AuthService {
             localStorage.setItem('companyId', company.id);
           }
           return companyAccounts;
+        }),
+        catchError((err) => {
+          this.authenticated.next(false);
+          this.isLoading.next(false);
+          return throwError(() => err);
         }),
       );
   }

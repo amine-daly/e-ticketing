@@ -234,7 +234,11 @@ jobs:
       - name: Trust EC2 host key
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -p "${EC2_PORT:-22}" -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          chmod 700 ~/.ssh
+          host_clean="$(printf '%s' "$EC2_HOST" | tr -d '[:space:]')"
+          port_clean="$(printf '%s' "${EC2_PORT:-22}" | tr -d '[:space:]')"
+          ssh-keyscan -T 15 -p "${port_clean:-22}" -H "$host_clean" >> ~/.ssh/known_hosts || true
+          chmod 644 ~/.ssh/known_hosts || true
 
       - name: Download frontoffice build
         if: needs.filter.outputs.frontend == 'true'
@@ -254,8 +258,8 @@ jobs:
         if: needs.filter.outputs.frontend == 'true'
         run: |
           set -euo pipefail
-          ssh_opts=(-p "${EC2_PORT:-22}" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
-          rsync_ssh="ssh -p ${EC2_PORT:-22} -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30"
+          ssh_opts=(-p "${EC2_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
+          rsync_ssh="ssh -p ${EC2_PORT:-22} -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30"
           ssh "${ssh_opts[@]}" "$EC2_USER@$EC2_HOST" "sudo mkdir -p '$SAFRA_WEB_ROOT' && sudo chown -R '$EC2_USER:$EC2_USER' '$SAFRA_WEB_ROOT'"
           rsync -az --delete \
             -e "$rsync_ssh" \
@@ -265,8 +269,8 @@ jobs:
         if: needs.filter.outputs.terminal == 'true' || needs.filter.outputs.libs == 'true'
         run: |
           set -euo pipefail
-          ssh_opts=(-p "${EC2_PORT:-22}" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
-          rsync_ssh="ssh -p ${EC2_PORT:-22} -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30"
+          ssh_opts=(-p "${EC2_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
+          rsync_ssh="ssh -p ${EC2_PORT:-22} -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30"
           ssh "${ssh_opts[@]}" "$EC2_USER@$EC2_HOST" "sudo mkdir -p '$TERMINAL_WEB_ROOT' && sudo chown -R '$EC2_USER:$EC2_USER' '$TERMINAL_WEB_ROOT'"
           rsync -az --delete \
             -e "$rsync_ssh" \
@@ -275,8 +279,8 @@ jobs:
       - name: Sync Nginx site config to EC2
         run: |
           set -euo pipefail
-          scp_opts=(-P "${EC2_PORT:-22}" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
-          ssh_opts=(-p "${EC2_PORT:-22}" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
+          scp_opts=(-P "${EC2_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
+          ssh_opts=(-p "${EC2_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
           scp "${scp_opts[@]}" infra/nginx/safra-app.conf "$EC2_USER@$EC2_HOST:/tmp/safra-app.conf"
           ssh "${ssh_opts[@]}" "$EC2_USER@$EC2_HOST" \
             "sudo cp /tmp/safra-app.conf /etc/nginx/sites-available/safra-app && \
@@ -286,7 +290,7 @@ jobs:
       - name: Sync repository to EC2
         run: |
           set -euo pipefail
-          ssh_opts=(-p "${EC2_PORT:-22}" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
+          ssh_opts=(-p "${EC2_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
           ssh "${ssh_opts[@]}" "$EC2_USER@$EC2_HOST" "mkdir -p '$EC2_APP_DIR'"
           rsync -az --delete \
             --exclude '.git/' \
@@ -299,7 +303,7 @@ jobs:
             --exclude 'target/' \
             --exclude '.angular/' \
             --exclude '.cache/' \
-            -e "ssh -p ${EC2_PORT:-22} -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30" \
+            -e "ssh -p ${EC2_PORT:-22} -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30" \
             ./ "$EC2_USER@$EC2_HOST:$EC2_APP_DIR/"
 
       - name: Validate deploy secrets
@@ -323,8 +327,8 @@ jobs:
       - name: Upload production env to EC2
         run: |
           set -euo pipefail
-          scp_opts=(-P "${EC2_PORT:-22}" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
-          ssh_opts=(-p "${EC2_PORT:-22}" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
+          scp_opts=(-P "${EC2_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
+          ssh_opts=(-p "${EC2_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
           env_file="$RUNNER_TEMP/eticketing.env"
           umask 077
           ENV_OUT="$env_file" python - <<'PY'
@@ -380,7 +384,7 @@ jobs:
       - name: Deploy on EC2
         run: |
           set -euo pipefail
-          ssh_opts=(-p "${EC2_PORT:-22}" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
+          ssh_opts=(-p "${EC2_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=30)
           remote_dir="$EC2_APP_DIR"
 
           ssh "${ssh_opts[@]}" "$EC2_USER@$EC2_HOST" "cd '$remote_dir' && rm -f .deploy.log .deploy.exit .deploy.pid && nohup sh -c 'bash scripts/deploy-ec2.sh > .deploy.log 2>&1; printf \"%s\" \$? > .deploy.exit' >/dev/null 2>&1 & echo \$! > .deploy.pid"

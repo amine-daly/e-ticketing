@@ -149,7 +149,7 @@ jobs:
 
       - name: Frontoffice install
         working-directory: apps/safra
-        run: npm ci
+        run: npm install --legacy-peer-deps
 
       - name: Frontoffice lint & build
         working-directory: apps/safra

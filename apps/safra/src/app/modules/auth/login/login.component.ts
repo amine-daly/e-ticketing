@@ -37,8 +37,8 @@ export class LoginComponent {
     private toasterService: ToasterService,
   ) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]],
+      email: ['passenger@safra.tn', [Validators.required, Validators.email]],
+      password: ['Demo@2026!', [Validators.required]],
       rememberMe: [false],
     });
   }

@@ -8,6 +8,6 @@ export const environment = {
   appVersion: 'v1',
   USERDATA_KEY: 'auth',
   isMockEnabled: false, // disable in-memory mocks
-  apiBase: 'https://safra-app.duckdns.org/api',
-  /* apiBase: 'http://localhost:8080/api', */
+  /* apiBase: 'https://safra-app.duckdns.org/api', */
+  apiBase: 'http://localhost:8080/api',
 };

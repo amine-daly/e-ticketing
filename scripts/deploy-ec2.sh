@@ -55,6 +55,10 @@ if [ -z "$(get_env_value AWS_ACCESS_KEY_ID || true)" ] || [ -z "$(get_env_value 
   echo "AWS S3 env vars are optional. Uploads will require an EC2 IAM role or these credentials in .env." >&2
 fi
 
+if [ -z "$(get_env_value GEMINI_API_KEY || true)" ]; then
+  echo "WARNING: GEMINI_API_KEY is not set in .env — AI Assistant endpoints (/api/ai/*) will return an error until configured." >&2
+fi
+
 # Static frontends are served by host Nginx; only backend + mongo run in Docker.
 docker compose --env-file "$env_file" -f "$compose_file" down --remove-orphans --volumes=false >/dev/null 2>&1 || true
 

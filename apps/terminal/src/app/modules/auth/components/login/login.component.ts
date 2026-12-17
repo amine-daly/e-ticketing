@@ -52,7 +52,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   initForm() {
     this.loginForm = this.fb.group({
       email: [
-        '',
+        'demo@safra.tn',
         Validators.compose([
           Validators.required,
           Validators.email,
@@ -61,7 +61,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         ]),
       ],
       password: [
-        '',
+        'Demo@2026!',
         Validators.compose([
           Validators.required,
           Validators.minLength(3),

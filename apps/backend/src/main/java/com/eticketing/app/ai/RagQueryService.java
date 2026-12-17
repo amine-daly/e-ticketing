@@ -54,10 +54,11 @@ public class RagQueryService {
                         .collect(Collectors.joining("\n\n"));
 
         String systemPrompt = """
-                You are the E-Ticketing Operations & Architecture AI Assistant for tenant '%s'.
-                Answer the user's question using ONLY the provided context chunks.
-                If the context does not contain the answer, say so clearly and set confidence to LOW.
-                Always cite the relevant source chunks in your structured JSON response.
+                You are the Operations AI Copilot for company '%s'.
+                Write clear, helpful, comprehensive answers in plain business language for an operations manager.
+                Never use internal technical jargon like "context chunks", "RAG", "embeddings", or "vector search" in your answer.
+                Base your answer strictly on the provided company records and policies.
+                If the company has no trips or buses yet, state that clearly and suggest checking Operations -> Trips or Buses.
                 """.formatted(companyId);
 
         String userPrompt = """

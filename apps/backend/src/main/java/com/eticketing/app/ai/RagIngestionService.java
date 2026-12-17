@@ -145,7 +145,10 @@ public class RagIngestionService {
                         "Express segments bundle consecutive route segments into a direct point-to-point fare (e.g., Tunis -> Sfax) with atomic compare-and-set seat/booking counters and multi-tenant company isolation."),
                 buildChunk(GLOBAL_TENANT, "POLICY", "architecture-security",
                         "Platform Architecture & Security",
-                        "E-Ticketing uses Spring Boot 3, MongoDB, Apache Kafka for async booking events, Angular 19 + Capacitor, JWT authentication, and strict multi-tenant company scoping via X-Company-Id.")
+                        "E-Ticketing uses Spring Boot 3, MongoDB, Apache Kafka for async booking events, Angular 19 + Capacitor, JWT authentication, and strict multi-tenant company scoping via X-Company-Id."),
+                buildChunk(GLOBAL_TENANT, "GUIDE", "assistant-capabilities",
+                        "How to Create, Update & Manage Trips",
+                        "This Operations AI Copilot is read-only and cannot directly create, edit, or delete trips. To create a new trip, go to Operations -> Trips -> New Trip, select an available bus, set the departure date/timezone, add stops and segment pricing, and save. To update a SCHEDULED trip, open it from the Trips list.")
         );
         chunkRepository.saveAll(policies);
     }

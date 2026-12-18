@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -113,6 +113,7 @@ export class LayoutBuilderComponent implements OnInit, OnDestroy {
   }
 
   constructor(
+    private route: ActivatedRoute,
     private router: Router,
     private alert: AlertService,
     private busService: BusService,
@@ -124,26 +125,28 @@ export class LayoutBuilderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.pageInfo.setTitle(this.translate.instant('BUSES.LAYOUT.TITLE'));
 
-    this.busService.bus$.pipe(takeUntil(this.destroy$)).subscribe((bus) => {
-      this.bus = bus;
+    this.route.data.pipe(takeUntil(this.destroy$)).subscribe(({ bus }) => {
+      this.bus = bus ?? null;
 
-      if (bus?.layoutTemplate) {
-        this.loadFromTemplate(bus?.layoutTemplate);
+      if (this.bus?.layoutTemplate) {
+        this.loadFromTemplate(this.bus.layoutTemplate);
       } else {
         this.loadFromTemplate(buildDefaultTunisianLayout());
       }
 
       this.recalcNextSeatNo();
       this.cdr.markForCheck();
-    });
 
-    this.busService
-      .isBusLocked(this.bus?.id)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((locked) => {
-        this.isLocked = locked;
-        this.cdr.markForCheck();
-      });
+      if (this.bus?.id) {
+        this.busService
+          .isBusLocked(this.bus.id)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe((locked) => {
+            this.isLocked = locked;
+            this.cdr.markForCheck();
+          });
+      }
+    });
   }
 
   /* ═══════ Keyboard shortcuts ═══════ */

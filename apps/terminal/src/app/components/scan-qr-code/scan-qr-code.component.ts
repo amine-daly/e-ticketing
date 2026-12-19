@@ -56,19 +56,19 @@ const REJECTION_DISPLAY_MAP: Readonly<
   Record<RejectionReason, RejectionConfig>
 > = {
   ALREADY_SCANNED: {
-    headline: '❌ STOP: TICKET ALREADY SCANNED!',
+    headline: 'Already Scanned',
     subtextFn: (name) =>
-      `This passenger${name ? ` (${name})` : ''} was already boarded.`,
+      `This passenger${name ? ` (${name})` : ''} has already boarded.`,
   },
   WRONG_TRIP: {
-    headline: '❌ WRONG BUS!',
+    headline: 'Wrong Bus',
     subtextFn: () =>
       'This ticket is for a different trip or destination. Do not let them board.',
   },
   INVALID_TICKET: {
-    headline: '❌ INVALID TICKET!',
+    headline: 'Invalid Ticket',
     subtextFn: () =>
-      'Status: CANCELLED / UNPAID. Direct the passenger to the ticket office.',
+      'Status: Cancelled or unpaid. Direct the passenger to the ticket office.',
   },
 };
 

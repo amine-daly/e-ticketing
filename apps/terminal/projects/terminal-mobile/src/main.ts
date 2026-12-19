@@ -22,6 +22,10 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthTokenClassInterceptor } from 'src/app/core/interceptors/auth-token.class.interceptor';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { IS_MOBILE_SHELL } from 'src/app/core/tokens/is-mobile-shell.token';
+import { environment } from 'src/environments/environment';
+import { AmazonS3Helper } from '../../../../../libs/helpers/amazon-s3-helper';
+
+AmazonS3Helper.setApiBase(environment.apiBase);
 
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http);

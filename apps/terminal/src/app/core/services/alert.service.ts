@@ -1,14 +1,18 @@
 import { Injectable } from '@angular/core';
-import Swal, { SweetAlertIcon, SweetAlertOptions } from 'sweetalert2';
+import Swal, { SweetAlertOptions } from 'sweetalert2';
+
+const swal = Swal.mixin({
+  heightAuto: false,
+});
 
 @Injectable({ providedIn: 'root' })
 export class AlertService {
   fire(options: SweetAlertOptions) {
-    return Swal.fire(options);
+    return swal.fire(options);
   }
 
   success(title: string, text?: string, timer = 1500) {
-    return Swal.fire({
+    return swal.fire({
       icon: 'success',
       title,
       text,
@@ -18,12 +22,12 @@ export class AlertService {
   }
 
   error(title: string, text?: string) {
-    return Swal.fire({ icon: 'error', title, text });
+    return swal.fire({ icon: 'error', title, text });
   }
 
   warning(title: string, text?: string) {
     console.log('🚀 ~ AlertService ~ warning ~ title:', title);
-    return Swal.fire({
+    return swal.fire({
       title,
       text,
       icon: 'warning',
@@ -34,7 +38,7 @@ export class AlertService {
   }
 
   info(title: string, text?: string) {
-    return Swal.fire({ icon: 'info', title, text });
+    return swal.fire({ icon: 'info', title, text });
   }
 
   confirm(
@@ -43,7 +47,7 @@ export class AlertService {
     confirmButtonText = 'Yes',
     cancelButtonText = 'Cancel'
   ) {
-    return Swal.fire({
+    return swal.fire({
       title,
       text,
       icon: 'question',

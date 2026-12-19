@@ -152,7 +152,7 @@ export class BottomSheetComponent implements OnDestroy {
     if (!el) {
       return;
     }
-    el.style.transition = 'transform 0.35s ease';
+    el.style.transition = 'transform 0.34s cubic-bezier(0.32, 0.72, 0, 1)';
     el.style.transform = 'translate3d(0, 0, 0)';
   }
 
@@ -206,7 +206,7 @@ export class BottomSheetComponent implements OnDestroy {
     const el = this.sheetRef?.nativeElement;
     if (el) {
       const height = el.offsetHeight;
-      el.style.transition = 'transform 0.35s ease';
+      el.style.transition = 'transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)';
       el.style.transform = `translate3d(0, ${height}px, 0)`;
     }
     this.closeTimer = setTimeout(() => {

@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgApexchartsModule } from 'ng-apexcharts';
-import { getCSSVariableValue } from '../../../../../kt/_utils';
+import { deferChartRender, getChartCssColor } from '../chart-widget.utils';
 
 @Component({
   selector: 'app-charts-widget2',
@@ -9,21 +9,24 @@ import { getCSSVariableValue } from '../../../../../kt/_utils';
   standalone: true,
   imports: [CommonModule, NgApexchartsModule],
 })
-export class ChartsWidget2Component implements OnInit {
-  chartOptions: any = {};
+export class ChartsWidget2Component implements AfterViewInit {
+  chartOptions: any;
 
-  constructor() {}
+  constructor(private cdr: ChangeDetectorRef) {}
 
-  ngOnInit(): void {
-    this.chartOptions = getChartOptions(350);
+  ngAfterViewInit(): void {
+    deferChartRender(() => {
+      this.chartOptions = getChartOptions(350);
+      this.cdr.markForCheck();
+    });
   }
 }
 
 function getChartOptions(height: number) {
-  const labelColor = getCSSVariableValue('--bs-gray-500');
-  const borderColor = getCSSVariableValue('--bs-gray-200');
-  const baseColor = getCSSVariableValue('--bs-warning');
-  const secondaryColor = getCSSVariableValue('--bs-gray-300');
+  const labelColor = getChartCssColor('--bs-gray-500');
+  const borderColor = getChartCssColor('--bs-gray-200');
+  const baseColor = getChartCssColor('--bs-warning');
+  const secondaryColor = getChartCssColor('--bs-gray-300');
 
   return {
     series: [

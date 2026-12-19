@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { DropdownMenu1Component } from '../../../dropdown-menus/dropdown-menu1/dropdown-menu1.component';
-import { getCSSVariableValue } from '../../../../../kt/_utils';
+import { deferChartRender, getChartCssColor } from '../chart-widget.utils';
 import { KeeniconComponent } from 'src/app/_metronic/shared/keenicon/keenicon.component';
 
 @Component({
@@ -16,20 +16,23 @@ import { KeeniconComponent } from 'src/app/_metronic/shared/keenicon/keenicon.co
     KeeniconComponent,
   ],
 })
-export class ChartsWidget1Component implements OnInit {
-  chartOptions: any = {};
-  constructor() {}
+export class ChartsWidget1Component implements AfterViewInit {
+  chartOptions: any;
+  constructor(private cdr: ChangeDetectorRef) {}
 
-  ngOnInit(): void {
-    this.chartOptions = getChartOptions(350);
+  ngAfterViewInit(): void {
+    deferChartRender(() => {
+      this.chartOptions = getChartOptions(350);
+      this.cdr.markForCheck();
+    });
   }
 }
 
 function getChartOptions(height: number) {
-  const labelColor = getCSSVariableValue('--bs-gray-500');
-  const borderColor = getCSSVariableValue('--bs-gray-200');
-  const baseColor = getCSSVariableValue('--bs-primary');
-  const secondaryColor = getCSSVariableValue('--bs-gray-300');
+  const labelColor = getChartCssColor('--bs-gray-500');
+  const borderColor = getChartCssColor('--bs-gray-200');
+  const baseColor = getChartCssColor('--bs-primary');
+  const secondaryColor = getChartCssColor('--bs-gray-300');
 
   return {
     series: [

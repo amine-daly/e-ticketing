@@ -14,6 +14,12 @@ export interface AmazonUploadResult {
 }
 
 export class AmazonS3Helper {
+  private static apiBase = '/api';
+
+  static setApiBase(apiBase: string): void {
+    AmazonS3Helper.apiBase = (apiBase || '/api').replace(/\/+$/, '');
+  }
+
   createObjectKey(
     posId: string | null | undefined,
     originalFileName: string,
@@ -35,7 +41,7 @@ export class AmazonS3Helper {
 
     return {
       objectKey,
-      request$: fetch(`/api/files?key=${encodedKey}`, {
+      request$: fetch(`${AmazonS3Helper.apiBase}/files?key=${encodedKey}`, {
         method: "POST",
         body: formData,
       }).then(async (response) => {
@@ -52,7 +58,7 @@ export class AmazonS3Helper {
       return null;
     }
     const encodedKey = encodeURIComponent(key);
-    return fetch(`/api/files?key=${encodedKey}`, {
+    return fetch(`${AmazonS3Helper.apiBase}/files?key=${encodedKey}`, {
       method: "DELETE",
     }).then(async (response) => {
       if (!response.ok) {

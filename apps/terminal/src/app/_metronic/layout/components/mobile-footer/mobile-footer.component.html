@@ -54,10 +54,10 @@
 <!-- Scan Bottom Sheet -->
 <app-bottom-sheet
   [open]="scanSheetOpen"
-  (close)="closeScanSheet()"
+  (sheetClose)="closeScanSheet()"
   ariaLabel="Scan ticket"
   [edgeToEdge]="true"
-  height="100vh"
+  height="auto"
 >
   <div sheetBody class="bottom-sheet-slot">
     <app-scan-qr-code

@@ -27,5 +27,7 @@ export function getChartCssColor(variableName: string): string {
 }
 
 export function deferChartRender(init: () => void): void {
-  setTimeout(() => init(), 0);
+  requestAnimationFrame(() => {
+    setTimeout(() => init(), 0);
+  });
 }

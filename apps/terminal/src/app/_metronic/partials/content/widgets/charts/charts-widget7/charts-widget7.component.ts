@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgApexchartsModule } from 'ng-apexcharts';
-import { getCSSVariableValue } from '../../../../../kt/_utils';
+import { deferChartRender, getChartCssColor } from '../chart-widget.utils';
 
 @Component({
   selector: 'app-charts-widget7',
@@ -9,29 +9,32 @@ import { getCSSVariableValue } from '../../../../../kt/_utils';
   standalone: true,
   imports: [CommonModule, NgApexchartsModule],
 })
-export class ChartsWidget7Component implements OnInit {
-  chartOptions: any = {};
+export class ChartsWidget7Component implements AfterViewInit {
+  chartOptions: any;
 
-  constructor() {}
+  constructor(private cdr: ChangeDetectorRef) {}
 
-  ngOnInit(): void {
-    this.chartOptions = getChartOptions(350);
+  ngAfterViewInit(): void {
+    deferChartRender(() => {
+      this.chartOptions = getChartOptions(350);
+      this.cdr.markForCheck();
+    });
   }
 }
 
 function getChartOptions(height: number) {
-  const labelColor = getCSSVariableValue('--bs-gray-500');
-  const borderColor = getCSSVariableValue('--bs-gray-200');
-  const strokeColor = getCSSVariableValue('--bs-gray-300');
+  const labelColor = getChartCssColor('--bs-gray-500');
+  const borderColor = getChartCssColor('--bs-gray-200');
+  const strokeColor = getChartCssColor('--bs-gray-300');
 
-  const color1 = getCSSVariableValue('--bs-warning');
-  const color1Light = getCSSVariableValue('--bs-light-warning');
+  const color1 = getChartCssColor('--bs-warning');
+  const color1Light = getChartCssColor('--bs-light-warning');
 
-  const color2 = getCSSVariableValue('--bs-success');
-  const color2Light = getCSSVariableValue('--bs-light-success');
+  const color2 = getChartCssColor('--bs-success');
+  const color2Light = getChartCssColor('--bs-light-success');
 
-  const color3 = getCSSVariableValue('--bs-primary');
-  const color3Light = getCSSVariableValue('--bs-light-primary');
+  const color3 = getChartCssColor('--bs-primary');
+  const color3Light = getChartCssColor('--bs-light-primary');
 
   return {
     series: [

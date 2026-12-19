@@ -1,33 +1,29 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Design tokens — single source of truth for colors used in state flashes
+// Design tokens — sleek dark-slate terminal with vivid state feedback
 // ─────────────────────────────────────────────────────────────────────────────
 
-$color-idle-bg: #1a1a2e; // deep navy-dark for the waiting terminal
-$color-idle-text: #e0e0e0;
-$color-idle-hint: #9e9e9e;
-$color-idle-border: #2e2e4a;
-$color-primary: #4f8ef7; // action-blue for primary CTA
-$color-primary-dark: #3a72d4;
-$color-ghost-border: #3a3a5a;
-$color-ghost-text: #b0b0cc;
-$color-ghost-active: #ffd54f; // amber for "torch on" active state
+$color-surface: #0f172a;
+$color-surface-elevated: #1e293b;
+$color-text: #f8fafc;
+$color-text-muted: #94a3b8;
+$color-border: rgba(148, 163, 184, 0.16);
+$color-primary: #3b82f6;
+$color-primary-hover: #2563eb;
+$color-ghost-bg: rgba(255, 255, 255, 0.05);
+$color-ghost-active: #fbbf24;
 
-$color-success: #00c853; // bright green for happy path flash
-$color-success-dark: #00a040;
-$color-success-text: #ffffff;
+$color-success-from: #059669;
+$color-success-to: #10b981;
 
-$color-rejected: #d32f2f; // bright red for rejection flash
-$color-rejected-dark: #b71c1c;
-$color-rejected-text: #ffffff;
-
-$color-scanning-bg: #0d0d1a;
+$color-rejected-from: #b91c1c;
+$color-rejected-to: #dc2626;
 
 :host {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  height: 100%;
-  min-height: 100%;
+  width: 100%;
+  min-height: 0;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -36,38 +32,41 @@ $color-scanning-bg: #0d0d1a;
 
 .scanner-terminal {
   position: relative;
-  flex: 1 1 auto;
-  height: 100%;
-  min-height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: $color-idle-bg;
-  color: $color-idle-text;
+  width: 100%;
+  min-height: 440px;
+  max-height: 92dvh;
+  background: $color-surface;
+  color: $color-text;
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-  // Smooth background-color transitions between states
-  transition: background-color 0.25s ease-in-out;
-
-  // ── State modifiers ──────────────────────────────────────────────────────
+  transition: background 0.28s ease;
+  overflow: hidden;
 
   &--success {
-    background-color: $color-success;
-    color: $color-success-text;
+    background: linear-gradient(
+      165deg,
+      $color-success-from 0%,
+      $color-success-to 100%
+    );
   }
 
   &--rejected {
-    background-color: $color-rejected;
-    color: $color-rejected-text;
+    background: linear-gradient(
+      165deg,
+      $color-rejected-from 0%,
+      $color-rejected-to 100%
+    );
   }
 
   &--scanning {
-    background-color: $color-scanning-bg;
+    background: #090e1a;
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Top bar
+// Top bar (sits comfortably below the bottom-sheet drag handle)
 // ─────────────────────────────────────────────────────────────────────────────
 
 .scanner-terminal__topbar {
@@ -75,122 +74,257 @@ $color-scanning-bg: #0d0d1a;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.25);
+  padding: 26px 20px 12px;
+}
+
+.scanner-terminal__trip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  max-width: calc(100% - 56px);
+}
+
+.scanner-terminal__status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+  flex-shrink: 0;
 }
 
 .scanner-terminal__topbar-label {
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  opacity: 0.85;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .scanner-terminal__close-btn {
-  background: none;
-  border: none;
-  color: inherit;
-  font-size: 1.35rem;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
   cursor: pointer;
-  opacity: 0.75;
-  padding: 4px 8px;
-  border-radius: 6px;
+  flex-shrink: 0;
   transition:
-    opacity 0.15s,
-    background 0.15s;
+    background 0.15s ease,
+    transform 0.12s ease;
 
-  &:hover,
-  &:focus-visible {
-    opacity: 1;
-    background: rgba(255, 255, 255, 0.1);
-    outline: none;
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:active {
+    transform: scale(0.92);
+    background: rgba(255, 255, 255, 0.16);
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Common pane layout — shared by all state panels
+// Common pane layout
 // ─────────────────────────────────────────────────────────────────────────────
 
 .scanner-terminal__pane {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px 28px 40px;
+  padding: 16px 24px calc(28px + env(safe-area-inset-bottom, 0px));
   text-align: center;
   overflow-y: auto;
+  gap: 20px;
+}
+
+.scanner-terminal__heading-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // STATE 1 — IDLE
 // ─────────────────────────────────────────────────────────────────────────────
 
-.scanner-terminal__pane--idle {
-  gap: 16px;
+.scanner-terminal__viewfinder {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: radial-gradient(
+    circle at center,
+    rgba($color-primary, 0.16) 0%,
+    rgba($color-primary, 0.04) 70%
+  );
+  overflow: hidden;
+}
+
+.scanner-terminal__corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: $color-primary;
+  border-style: solid;
+  border-width: 0;
+
+  &--tl {
+    top: 10px;
+    left: 10px;
+    border-top-width: 3px;
+    border-left-width: 3px;
+    border-top-left-radius: 6px;
+  }
+
+  &--tr {
+    top: 10px;
+    right: 10px;
+    border-top-width: 3px;
+    border-right-width: 3px;
+    border-top-right-radius: 6px;
+  }
+
+  &--bl {
+    bottom: 10px;
+    left: 10px;
+    border-bottom-width: 3px;
+    border-left-width: 3px;
+    border-bottom-left-radius: 6px;
+  }
+
+  &--br {
+    bottom: 10px;
+    right: 10px;
+    border-bottom-width: 3px;
+    border-right-width: 3px;
+    border-bottom-right-radius: 6px;
+  }
+}
+
+.scanner-terminal__laser {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(96, 165, 250, 0.95) 50%,
+    transparent 100%
+  );
+  box-shadow: 0 0 10px rgba(96, 165, 250, 0.7);
+  animation: scan-sweep 2.4s ease-in-out infinite;
+}
+
+@keyframes scan-sweep {
+  0%,
+  100% {
+    top: 22px;
+    opacity: 0.4;
+  }
+  50% {
+    top: 92px;
+    opacity: 1;
+  }
 }
 
 .scanner-terminal__idle-icon {
-  width: 96px;
-  height: 96px;
-  color: $color-primary;
-  opacity: 0.85;
-  margin-bottom: 4px;
+  width: 56px;
+  height: 56px;
+  color: #e2e8f0;
+  opacity: 0.92;
 }
 
 .scanner-terminal__idle-title {
-  font-size: 1.7rem;
+  font-size: 1.45rem;
   font-weight: 700;
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .scanner-terminal__idle-hint {
-  font-size: 0.95rem;
-  color: $color-idle-hint;
+  font-size: 0.9rem;
+  color: $color-text-muted;
   max-width: 280px;
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .scanner-terminal__error-banner {
-  background: rgba(255, 100, 80, 0.18);
-  border: 1px solid rgba(255, 100, 80, 0.5);
-  border-radius: 10px;
-  padding: 12px 16px;
-  font-size: 0.88rem;
-  color: #ff7f6a;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.86rem;
+  color: #fca5a5;
+  text-align: left;
   width: 100%;
   max-width: 360px;
-  margin-bottom: 8px;
+}
+
+.scanner-terminal__error-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: #f87171;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Shared button styles
+// Action buttons
 // ─────────────────────────────────────────────────────────────────────────────
+
+.scanner-terminal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 4px;
+}
 
 .scanner-terminal__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   border: none;
-  border-radius: 12px;
+  border-radius: 16px;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  padding: 14px 28px;
+  padding: 14px 20px;
   transition:
-    background 0.15s,
-    transform 0.1s,
-    opacity 0.15s;
+    background 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.12s ease,
+    opacity 0.16s ease;
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 
-  &:active {
-    transform: scale(0.97);
+  &:active:not(:disabled) {
+    transform: scale(0.975);
   }
 
   &:disabled {
@@ -198,86 +332,98 @@ $color-scanning-bg: #0d0d1a;
     cursor: not-allowed;
   }
 
-  // Primary CTA — blue
   &--primary {
-    background: $color-primary;
+    background: linear-gradient(180deg, #4f8ef7 0%, $color-primary 100%);
     color: #fff;
     width: 100%;
-    max-width: 320px;
-    font-size: 1.1rem;
-    padding: 16px 28px;
-    box-shadow: 0 4px 16px rgba($color-primary, 0.4);
+    height: 54px;
+    font-size: 1.05rem;
+    box-shadow:
+      0 8px 24px rgba($color-primary, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
 
     &:not(:disabled):hover {
-      background: $color-primary-dark;
+      background: $color-primary-hover;
     }
   }
 
-  // Ghost — outlined, for secondary actions
   &--ghost {
-    background: transparent;
-    border: 1.5px solid $color-ghost-border;
-    color: $color-ghost-text;
+    background: $color-ghost-bg;
+    border: 1px solid $color-border;
+    color: #cbd5e1;
     flex: 1;
-    max-width: 160px;
+    height: 48px;
+    font-size: 0.92rem;
+    border-radius: 14px;
 
     &:not(:disabled):hover {
-      border-color: lighten($color-ghost-border, 15%);
+      background: rgba(255, 255, 255, 0.1);
       color: #fff;
     }
 
     &-active {
-      border-color: $color-ghost-active;
+      border-color: rgba($color-ghost-active, 0.6);
+      background: rgba($color-ghost-active, 0.12);
       color: $color-ghost-active;
     }
   }
 
-  // Large red acknowledge button — must be unmissable
   &--acknowledge {
-    background: rgba(0, 0, 0, 0.3);
-    border: 2.5px solid rgba(255, 255, 255, 0.7);
+    background: rgba(0, 0, 0, 0.28);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
     color: #fff;
-    font-size: 1.15rem;
-    padding: 18px 36px;
-    border-radius: 14px;
+    font-size: 1.05rem;
+    height: 54px;
+    border-radius: 16px;
     width: 100%;
     max-width: 360px;
-    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.12);
-    margin-top: 8px;
+    margin-top: 6px;
+    backdrop-filter: blur(8px);
 
     &:hover {
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.42);
     }
   }
 }
 
-.scanner-terminal__btn-icon {
-  font-size: 1.2rem;
+.scanner-terminal__btn-svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .scanner-terminal__controls-row {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  max-width: 320px;
-  justify-content: center;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STATE: SCANNING spinner
+// STATE: SCANNING
 // ─────────────────────────────────────────────────────────────────────────────
 
 .scanner-terminal__pane--scanning {
-  gap: 20px;
+  gap: 16px;
+  min-height: 360px;
+}
+
+.scanner-terminal__pulse-ring {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba($color-primary, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .scanner-terminal__spinner {
-  width: 56px;
-  height: 56px;
-  border: 5px solid rgba(255, 255, 255, 0.15);
-  border-top-color: $color-primary;
+  width: 44px;
+  height: 44px;
+  border: 3.5px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #60a5fa;
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: spin 0.75s linear infinite;
 }
 
 @keyframes spin {
@@ -286,25 +432,31 @@ $color-scanning-bg: #0d0d1a;
   }
 }
 
-.scanner-terminal__scanning-label {
-  font-size: 1.05rem;
-  color: $color-idle-hint;
+.scanner-terminal__scanning-title {
+  font-size: 1.25rem;
+  font-weight: 700;
   margin: 0;
-  letter-spacing: 0.03em;
+}
+
+.scanner-terminal__scanning-label {
+  font-size: 0.9rem;
+  color: $color-text-muted;
+  margin: 0;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STATE 2 — SUCCESS
+// STATE 2 & 3 — RESULT BADGES & TYPOGRAPHY
 // ─────────────────────────────────────────────────────────────────────────────
 
-.scanner-terminal__pane--success {
-  gap: 20px;
-  animation: flash-in 0.22s ease-out;
+.scanner-terminal__pane--success,
+.scanner-terminal__pane--rejected {
+  gap: 18px;
+  animation: flash-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes flash-in {
   from {
-    opacity: 0.1;
+    opacity: 0.35;
     transform: scale(0.96);
   }
   to {
@@ -313,27 +465,36 @@ $color-scanning-bg: #0d0d1a;
   }
 }
 
-.scanner-terminal__result-icon {
-  font-size: 4.5rem;
-  line-height: 1;
-  filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.5));
+.scanner-terminal__result-badge {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  color: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+
+  svg {
+    width: 38px;
+    height: 38px;
+  }
 
   &--success {
-    animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: pop-in 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
 
   &--rejected {
-    animation: shake 0.45s ease-in-out;
+    animation: shake 0.42s ease-in-out;
   }
 }
 
 @keyframes pop-in {
   0% {
-    transform: scale(0.3);
+    transform: scale(0.4);
     opacity: 0;
-  }
-  80% {
-    transform: scale(1.15);
   }
   100% {
     transform: scale(1);
@@ -347,37 +508,45 @@ $color-scanning-bg: #0d0d1a;
     transform: translateX(0);
   }
   20% {
-    transform: translateX(-10px);
-  }
-  40% {
-    transform: translateX(10px);
-  }
-  60% {
     transform: translateX(-8px);
   }
-  80% {
+  40% {
     transform: translateX(8px);
   }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.scanner-terminal__result-kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
 }
 
 .scanner-terminal__result-title {
-  font-size: 2rem;
+  font-size: 1.75rem;
   font-weight: 800;
   margin: 0;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   line-height: 1.15;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .scanner-terminal__passenger-card {
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 16px;
-  padding: 18px 28px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 14px 20px;
   width: 100%;
-  max-width: 340px;
+  max-width: 360px;
   margin: 0;
+  backdrop-filter: blur(8px);
 
-  // Override browser dl default margin
   dd,
   dt {
     margin: 0;
@@ -387,55 +556,83 @@ $color-scanning-bg: #0d0d1a;
 .scanner-terminal__passenger-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 16px;
-  padding: 6px 0;
+  padding: 8px 0;
 
   &:not(:last-child) {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   dt {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    opacity: 0.75;
-    font-weight: 500;
+    opacity: 0.78;
+    font-weight: 600;
     white-space: nowrap;
   }
 
   dd {
-    font-size: 1.15rem;
+    font-size: 1.08rem;
     font-weight: 700;
     text-align: right;
   }
 }
 
-.scanner-terminal__auto-reset-hint {
-  font-size: 0.85rem;
-  opacity: 0.65;
-  margin: 0;
-  letter-spacing: 0.02em;
+.scanner-terminal__seat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  font-weight: 800;
+  font-size: 1.1rem;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// STATE 3 — REJECTED
-// ─────────────────────────────────────────────────────────────────────────────
+.scanner-terminal__countdown {
+  width: 100%;
+  max-width: 220px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
 
-.scanner-terminal__pane--rejected {
-  gap: 20px;
-  animation: flash-in 0.22s ease-out;
+.scanner-terminal__countdown-bar {
+  height: 100%;
+  width: 100%;
+  background: #fff;
+  transform-origin: left;
+  animation: countdown-shrink 2s linear forwards;
+}
+
+@keyframes countdown-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.scanner-terminal__auto-reset-hint {
+  font-size: 0.82rem;
+  opacity: 0.8;
+  margin: -8px 0 0;
 }
 
 .scanner-terminal__rejection-subtext {
-  font-size: 1.05rem;
-  max-width: 320px;
-  line-height: 1.55;
-  opacity: 0.9;
+  font-size: 0.96rem;
+  max-width: 340px;
+  line-height: 1.5;
   margin: 0;
-  background: rgba(0, 0, 0, 0.2);
-  padding: 14px 20px;
-  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 14px 18px;
+  border-radius: 16px;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -447,63 +644,92 @@ $color-scanning-bg: #0d0d1a;
 }
 
 .scanner-terminal__manual-title {
-  font-size: 1.6rem;
+  font-size: 1.4rem;
   font-weight: 700;
   margin: 0;
 }
 
 .scanner-terminal__manual-hint {
-  font-size: 0.9rem;
-  color: $color-idle-hint;
+  font-size: 0.88rem;
+  color: $color-text-muted;
   margin: 0;
   max-width: 280px;
-  line-height: 1.5;
+  line-height: 1.45;
+}
+
+.scanner-terminal__input-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
 }
 
 .scanner-terminal__manual-input {
   width: 100%;
-  max-width: 360px;
-  padding: 18px 20px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 2px solid $color-ghost-border;
-  border-radius: 12px;
+  height: 56px;
+  padding: 0 44px;
+  background: $color-surface-elevated;
+  border: 1.5px solid $color-border;
+  border-radius: 16px;
   color: #fff;
-  font-size: 1.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.2rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-align: center;
   caret-color: $color-primary;
   outline: none;
-  transition: border-color 0.2s;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 
   &::placeholder {
-    color: rgba(255, 255, 255, 0.25);
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: rgba(148, 163, 184, 0.45);
     font-weight: 400;
-    font-size: 1rem;
+    font-size: 0.95rem;
     letter-spacing: 0;
+    text-transform: none;
   }
 
   &:focus {
     border-color: $color-primary;
-    background: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 0 3px rgba($color-primary, 0.2);
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.22);
+  }
+}
+
+.scanner-terminal__input-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  svg {
+    width: 14px;
+    height: 14px;
   }
 }
 
 .scanner-terminal__manual-actions {
   display: flex;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   width: 100%;
   max-width: 360px;
-  flex-direction: column;
-
-  .scanner-terminal__btn--primary {
-    max-width: unset;
-  }
 
   .scanner-terminal__btn--ghost {
-    max-width: unset;
     width: 100%;
-    padding: 13px 20px;
+    flex: none;
   }
 }

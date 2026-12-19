@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgApexchartsModule } from 'ng-apexcharts';
-import { getCSSVariableValue } from '../../../../../kt/_utils';
+import { deferChartRender, getChartCssColor } from '../chart-widget.utils';
 
 @Component({
   selector: 'app-charts-widget4',
@@ -9,24 +9,27 @@ import { getCSSVariableValue } from '../../../../../kt/_utils';
   standalone: true,
   imports: [CommonModule, NgApexchartsModule],
 })
-export class ChartsWidget4Component implements OnInit {
+export class ChartsWidget4Component implements AfterViewInit {
   chartOptions: any;
 
-  constructor() {}
+  constructor(private cdr: ChangeDetectorRef) {}
 
-  ngOnInit(): void {
-    this.chartOptions = getChartOptions();
+  ngAfterViewInit(): void {
+    deferChartRender(() => {
+      this.chartOptions = getChartOptions();
+      this.cdr.markForCheck();
+    });
   }
 }
 
 function getChartOptions() {
-  const labelColor = getCSSVariableValue('--bs-gray-500');
-  const borderColor = getCSSVariableValue('--bs-gray-200');
+  const labelColor = getChartCssColor('--bs-gray-500');
+  const borderColor = getChartCssColor('--bs-gray-200');
 
-  const baseColor = getCSSVariableValue('--bs-success');
-  const baseLightColor = getCSSVariableValue('--bs-success-light');
-  const secondaryColor = getCSSVariableValue('--bs-warning');
-  const secondaryLightColor = getCSSVariableValue('--bs-warning-light');
+  const baseColor = getChartCssColor('--bs-success');
+  const baseLightColor = getChartCssColor('--bs-success-light');
+  const secondaryColor = getChartCssColor('--bs-warning');
+  const secondaryLightColor = getChartCssColor('--bs-warning-light');
 
   return {
     series: [

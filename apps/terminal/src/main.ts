@@ -24,6 +24,9 @@ import { FakeAPIService } from './app/_fake/fake-api.service';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthTokenClassInterceptor } from './app/core/interceptors/auth-token.class.interceptor';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { AmazonS3Helper } from '../../../libs/helpers/amazon-s3-helper';
+
+AmazonS3Helper.setApiBase(environment.apiBase);
 
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http);

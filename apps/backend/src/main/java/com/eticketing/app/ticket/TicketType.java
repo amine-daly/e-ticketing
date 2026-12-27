@@ -27,7 +27,9 @@ import java.util.List;
 @CompoundIndexes({
     @CompoundIndex(name = "target_company_idx", def = "{ 'target.company': 1 }"),
     @CompoundIndex(name = "target_company_pos_idx", def = "{ 'target.company': 1, 'target.pos': 1 }"),
-    @CompoundIndex(name = "trip_status_idx", def = "{ 'tripId': 1, 'status': 1 }")
+    @CompoundIndex(name = "trip_status_idx", def = "{ 'tripId': 1, 'status': 1 }"),
+    @CompoundIndex(name = "target_company_status_created_idx", def = "{ 'target.company': 1, 'status': 1, 'createdAt': -1 }"),
+    @CompoundIndex(name = "target_company_pos_created_idx", def = "{ 'target.company': 1, 'target.pos': 1, 'createdAt': -1 }")
 })
 @Data
 @NoArgsConstructor

@@ -29,7 +29,8 @@ import java.util.List;
 @Document("orders")
 @CompoundIndexes({
     @CompoundIndex(name = "order_target_company_idx", def = "{ 'target.company': 1 }"),
-    @CompoundIndex(name = "order_trip_status_idx", def = "{ 'tripId': 1, 'status': 1 }")
+    @CompoundIndex(name = "order_trip_status_idx", def = "{ 'tripId': 1, 'status': 1 }"),
+    @CompoundIndex(name = "order_target_company_created_idx", def = "{ 'target.company': 1, 'createdAt': -1 }")
 })
 @Data
 @NoArgsConstructor

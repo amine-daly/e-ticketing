@@ -725,6 +725,50 @@
     }
   },
   "DASHBOARD": {
+    "ANALYTICS": {
+      "TITLE": "Dashboard & Analytics",
+      "REFRESH": "Refresh",
+      "LAST_UPDATED": "Updated",
+      "LOADING": "Loading analytics...",
+      "EMPTY": "No data available for this period",
+      "ERROR": "Could not load analytics data",
+      "RETRY": "Retry",
+      "PERIOD": {
+        "YEAR": "Year",
+        "MONTH": "Month",
+        "WEEK": "Week"
+      },
+      "KPI": {
+        "REVENUE": "Total Revenue",
+        "TICKETS_SOLD": "Tickets Sold",
+        "ORDERS": "Confirmed Orders",
+        "NEW_CUSTOMERS": "New Customers",
+        "ACTIVE_TRIPS": "Active trips",
+        "CANCELLATION_RATE": "Cancellation rate",
+        "PENDING_REFUNDS": "Pending refunds",
+        "VS_PREVIOUS_PERIOD": "vs previous period"
+      },
+      "CHARTS": {
+        "REVENUE_TICKETS": "Revenue & Tickets Sold",
+        "ORDERS": "Orders Breakdown",
+        "CHANNELS": "Sales Channels",
+        "CUSTOMERS": "Customer Growth",
+        "TICKET_STATUS": "Ticket Status Distribution",
+        "TOP_ROUTES": "Top Routes",
+        "TOP_ROUTES_SUB": "Best performing trips by tickets sold"
+      },
+      "UNITS": {
+        "TICKETS": "tickets",
+        "CONFIRMED_ORDERS": "confirmed orders",
+        "NEW_CUSTOMERS": "new customers",
+        "PENDING_REFUNDS": "pending refunds"
+      },
+      "TABLE": {
+        "ROUTE": "Route",
+        "TICKETS": "Tickets",
+        "REVENUE": "Revenue"
+      }
+    },
     "ACTIONS": {
       "TITLE": "Actions",
       "ADD_CUSTOMER": "Add Customer",

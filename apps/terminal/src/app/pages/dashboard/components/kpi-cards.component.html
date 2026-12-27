@@ -1,0 +1,135 @@
+<div class="row g-5 g-xl-8 mb-5">
+  <!-- Revenue -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-flush h-100">
+      <div class="card-body d-flex flex-column justify-content-between py-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="text-gray-500 fw-semibold fs-6">{{
+            "DASHBOARD.ANALYTICS.KPI.REVENUE" | translate
+          }}</span>
+          <span
+            *ngIf="!loading && kpis"
+            class="badge fs-8 fw-bold"
+            [ngClass]="getDeltaBadgeClass(kpis.revenueDeltaPct)"
+          >
+            {{ formatDelta(kpis.revenueDeltaPct) }}
+          </span>
+        </div>
+        <div *ngIf="loading" class="placeholder-glow">
+          <span class="placeholder col-8 rounded py-3"></span>
+        </div>
+        <div *ngIf="!loading" class="d-flex align-items-baseline gap-2">
+          <span class="fs-2hx fw-bold text-gray-900 lh-1">
+            {{
+              (kpis?.revenue ?? 0)
+                | number: "1.2-2"
+            }}
+          </span>
+          <span class="fs-6 fw-semibold text-gray-500">{{
+            kpis?.currency || "TND"
+          }}</span>
+        </div>
+        <div class="text-muted fs-8 mt-2">
+          {{ "DASHBOARD.ANALYTICS.KPI.ACTIVE_TRIPS" | translate }}:
+          <strong class="text-gray-700">{{ kpis?.activeTrips ?? 0 }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tickets Sold -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-flush h-100">
+      <div class="card-body d-flex flex-column justify-content-between py-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="text-gray-500 fw-semibold fs-6">{{
+            "DASHBOARD.ANALYTICS.KPI.TICKETS_SOLD" | translate
+          }}</span>
+          <span
+            *ngIf="!loading && kpis"
+            class="badge fs-8 fw-bold"
+            [ngClass]="getDeltaBadgeClass(kpis.ticketsDeltaPct)"
+          >
+            {{ formatDelta(kpis.ticketsDeltaPct) }}
+          </span>
+        </div>
+        <div *ngIf="loading" class="placeholder-glow">
+          <span class="placeholder col-6 rounded py-3"></span>
+        </div>
+        <div *ngIf="!loading" class="fs-2hx fw-bold text-gray-900 lh-1">
+          {{ (kpis?.ticketsSold ?? 0) | number }}
+        </div>
+        <div class="text-muted fs-8 mt-2">
+          {{ "DASHBOARD.ANALYTICS.KPI.CANCELLATION_RATE" | translate }}:
+          <strong class="text-gray-700"
+            >{{ (kpis?.cancellationRatePct ?? 0).toFixed(1) }}%</strong
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmed Orders -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-flush h-100">
+      <div class="card-body d-flex flex-column justify-content-between py-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="text-gray-500 fw-semibold fs-6">{{
+            "DASHBOARD.ANALYTICS.KPI.ORDERS" | translate
+          }}</span>
+          <span
+            *ngIf="!loading && kpis"
+            class="badge fs-8 fw-bold"
+            [ngClass]="getDeltaBadgeClass(kpis.ordersDeltaPct)"
+          >
+            {{ formatDelta(kpis.ordersDeltaPct) }}
+          </span>
+        </div>
+        <div *ngIf="loading" class="placeholder-glow">
+          <span class="placeholder col-6 rounded py-3"></span>
+        </div>
+        <div *ngIf="!loading" class="fs-2hx fw-bold text-gray-900 lh-1">
+          {{ (kpis?.ordersCount ?? 0) | number }}
+        </div>
+        <div class="text-muted fs-8 mt-2">
+          {{ "DASHBOARD.ANALYTICS.KPI.PENDING_REFUNDS" | translate }}:
+          <strong
+            [class.text-warning]="(kpis?.pendingRefunds ?? 0) > 0"
+            [class.text-gray-700]="(kpis?.pendingRefunds ?? 0) === 0"
+          >
+            {{ kpis?.pendingRefunds ?? 0 }}
+          </strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Customers -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-flush h-100">
+      <div class="card-body d-flex flex-column justify-content-between py-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="text-gray-500 fw-semibold fs-6">{{
+            "DASHBOARD.ANALYTICS.KPI.NEW_CUSTOMERS" | translate
+          }}</span>
+          <span
+            *ngIf="!loading && kpis"
+            class="badge fs-8 fw-bold"
+            [ngClass]="getDeltaBadgeClass(kpis.customersDeltaPct)"
+          >
+            {{ formatDelta(kpis.customersDeltaPct) }}
+          </span>
+        </div>
+        <div *ngIf="loading" class="placeholder-glow">
+          <span class="placeholder col-6 rounded py-3"></span>
+        </div>
+        <div *ngIf="!loading" class="fs-2hx fw-bold text-gray-900 lh-1">
+          {{ (kpis?.newCustomers ?? 0) | number }}
+        </div>
+        <div class="text-muted fs-8 mt-2">
+          {{ "DASHBOARD.ANALYTICS.KPI.VS_PREVIOUS_PERIOD" | translate }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

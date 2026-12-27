@@ -32,6 +32,10 @@ import java.time.Instant;
             name = "target_company_idx",
             def = "{ 'target.company': 1 }",
             partialFilter = "{ 'target.company': { $exists: true } }"
+    ),
+    @CompoundIndex(
+            name = "role_target_company_created_idx",
+            def = "{ 'role': 1, 'target.company': 1, 'createdAt': -1 }"
     )
 })
 

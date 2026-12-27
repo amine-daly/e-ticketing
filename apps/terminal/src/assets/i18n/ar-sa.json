@@ -725,6 +725,50 @@
     }
   },
   "DASHBOARD": {
+    "ANALYTICS": {
+      "TITLE": "لوحة التحكم والتحليلات",
+      "REFRESH": "تحديث",
+      "LAST_UPDATED": "آخر تحديث",
+      "LOADING": "جاري تحميل البيانات...",
+      "EMPTY": "لا توجد بيانات لهذه الفترة",
+      "ERROR": "تعذر تحميل البيانات التحليلية",
+      "RETRY": "إعادة المحاولة",
+      "PERIOD": {
+        "YEAR": "سنة",
+        "MONTH": "شهر",
+        "WEEK": "أسبوع"
+      },
+      "KPI": {
+        "REVENUE": "إجمالي الإيرادات",
+        "TICKETS_SOLD": "التذاكر المباعة",
+        "ORDERS": "الطلبات المؤكدة",
+        "NEW_CUSTOMERS": "العملاء الجدد",
+        "ACTIVE_TRIPS": "الرحلات النشطة",
+        "CANCELLATION_RATE": "نسبة الإلغاء",
+        "PENDING_REFUNDS": "استردادات معلقة",
+        "VS_PREVIOUS_PERIOD": "مقارنة بالفترة السابقة"
+      },
+      "CHARTS": {
+        "REVENUE_TICKETS": "الإيرادات والتذاكر المباعة",
+        "ORDERS": "تفاصيل الطلبات",
+        "CHANNELS": "قنوات البيع",
+        "CUSTOMERS": "نمو العملاء",
+        "TICKET_STATUS": "توزيع حالة التذاكر",
+        "TOP_ROUTES": "أفضل المسارات",
+        "TOP_ROUTES_SUB": "الرحلات الأكثر مبيعاً حسب عدد التذاكر"
+      },
+      "UNITS": {
+        "TICKETS": "تذاكر",
+        "CONFIRMED_ORDERS": "طلبات مؤكدة",
+        "NEW_CUSTOMERS": "عملاء جدد",
+        "PENDING_REFUNDS": "استردادات معلقة"
+      },
+      "TABLE": {
+        "ROUTE": "المسار",
+        "TICKETS": "التذاكر",
+        "REVENUE": "الإيرادات"
+      }
+    },
     "ACTIONS": {
       "TITLE": "الإجراءات",
       "ADD_CUSTOMER": "إضافة عميل",

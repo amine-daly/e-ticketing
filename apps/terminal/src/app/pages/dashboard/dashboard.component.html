@@ -1,106 +1,248 @@
-<!-- begin::Actions Dropdown -->
-<div *ngIf="isAdmin" class="d-flex justify-content-end mb-5">
-  <div ngbDropdown placement="bottom-right">
-    <button class="btn btn-sm btn-primary" ngbDropdownToggle>
-      <i class="ki-duotone ki-setting-2 fs-4 me-1">
+<!-- begin::Dashboard Toolbar -->
+<div
+  class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-5"
+>
+  <div class="d-flex flex-column">
+    <h1 class="text-gray-900 fw-bold fs-2 mb-0">
+      {{ "DASHBOARD.ANALYTICS.TITLE" | translate }}
+    </h1>
+    <span *ngIf="lastUpdated" class="text-muted fs-8 mt-1">
+      {{ "DASHBOARD.ANALYTICS.LAST_UPDATED" | translate }}:
+      {{ lastUpdated | date: "shortTime" }}
+    </span>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <!-- Global Currency Selector -->
+    <select
+      *ngIf="availableCurrencies.length > 0"
+      class="form-select form-select-sm form-select-solid w-auto"
+      [ngModel]="activeCurrency"
+      (ngModelChange)="onCurrencyChange($event)"
+      aria-label="Currency"
+    >
+      <option *ngFor="let curr of availableCurrencies" [value]="curr">
+        {{ curr }}
+      </option>
+    </select>
+
+    <!-- Global Period Switcher -->
+    <div class="btn-group btn-group-sm" role="group">
+      <button
+        type="button"
+        class="btn"
+        [ngClass]="
+          globalPeriod === 'YEAR' ? 'btn-primary' : 'btn-light text-gray-700'
+        "
+        (click)="onGlobalPeriodChange('YEAR')"
+      >
+        {{ "DASHBOARD.ANALYTICS.PERIOD.YEAR" | translate }}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        [ngClass]="
+          globalPeriod === 'MONTH' ? 'btn-primary' : 'btn-light text-gray-700'
+        "
+        (click)="onGlobalPeriodChange('MONTH')"
+      >
+        {{ "DASHBOARD.ANALYTICS.PERIOD.MONTH" | translate }}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        [ngClass]="
+          globalPeriod === 'WEEK' ? 'btn-primary' : 'btn-light text-gray-700'
+        "
+        (click)="onGlobalPeriodChange('WEEK')"
+      >
+        {{ "DASHBOARD.ANALYTICS.PERIOD.WEEK" | translate }}
+      </button>
+    </div>
+
+    <!-- Refresh Button -->
+    <button
+      type="button"
+      class="btn btn-sm btn-light-primary"
+      [disabled]="refreshing"
+      (click)="refreshAll()"
+    >
+      <i
+        class="ki-duotone ki-arrows-circle fs-4 me-1"
+        [class.spin]="refreshing"
+      >
         <span class="path1"></span>
         <span class="path2"></span>
       </i>
-      {{ "DASHBOARD.ACTIONS.TITLE" | translate }}
+      {{ "DASHBOARD.ANALYTICS.REFRESH" | translate }}
     </button>
-    <div
-      ngbDropdownMenu
-      class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-200px py-4"
-    >
-      <div class="menu-item px-3">
-        <a class="menu-link px-3 cursor-pointer" (click)="openAddPosModal()">
-          <i class="ki-duotone ki-plus-square fs-4 me-2 text-primary">
-            <span class="path1"></span>
-            <span class="path2"></span>
-            <span class="path3"></span>
-          </i>
-          {{ "DASHBOARD.ACTIONS.ADD_CUSTOMER" | translate }}
-        </a>
-      </div>
-      <div class="menu-item px-3">
-        <a class="menu-link px-3 cursor-pointer" (click)="openDeletePosModal()">
-          <i class="ki-duotone ki-trash fs-4 me-2 text-danger">
-            <span class="path1"></span>
-            <span class="path2"></span>
-            <span class="path3"></span>
-            <span class="path4"></span>
-            <span class="path5"></span>
-          </i>
-          {{ "DASHBOARD.ACTIONS.DELETE_CUSTOMER" | translate }}
-        </a>
-      </div>
-      <div class="separator my-2"></div>
-      <div class="menu-item px-3">
-        <a
-          class="menu-link px-3 cursor-pointer"
-          (click)="openAssignCustomerModal()"
-        >
-          <i class="ki-duotone ki-user-tick fs-4 me-2 text-success">
-            <span class="path1"></span>
-            <span class="path2"></span>
-            <span class="path3"></span>
-          </i>
-          {{ "DASHBOARD.ACTIONS.ASSIGN_CUSTOMER" | translate }}
-        </a>
+
+    <!-- Admin Actions Dropdown -->
+    <div *ngIf="isAdmin" ngbDropdown placement="bottom-right">
+      <button class="btn btn-sm btn-primary" ngbDropdownToggle>
+        <i class="ki-duotone ki-setting-2 fs-4 me-1">
+          <span class="path1"></span>
+          <span class="path2"></span>
+        </i>
+        {{ "DASHBOARD.ACTIONS.TITLE" | translate }}
+      </button>
+      <div
+        ngbDropdownMenu
+        class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-200px py-4"
+      >
+        <div class="menu-item px-3">
+          <a class="menu-link px-3 cursor-pointer" (click)="openAddPosModal()">
+            <i class="ki-duotone ki-plus-square fs-4 me-2 text-primary">
+              <span class="path1"></span>
+              <span class="path2"></span>
+              <span class="path3"></span>
+            </i>
+            {{ "DASHBOARD.ACTIONS.ADD_CUSTOMER" | translate }}
+          </a>
+        </div>
+        <div class="menu-item px-3">
+          <a
+            class="menu-link px-3 cursor-pointer"
+            (click)="openDeletePosModal()"
+          >
+            <i class="ki-duotone ki-trash fs-4 me-2 text-danger">
+              <span class="path1"></span>
+              <span class="path2"></span>
+              <span class="path3"></span>
+              <span class="path4"></span>
+              <span class="path5"></span>
+            </i>
+            {{ "DASHBOARD.ACTIONS.DELETE_CUSTOMER" | translate }}
+          </a>
+        </div>
+        <div class="separator my-2"></div>
+        <div class="menu-item px-3">
+          <a
+            class="menu-link px-3 cursor-pointer"
+            (click)="openAssignCustomerModal()"
+          >
+            <i class="ki-duotone ki-user-tick fs-4 me-2 text-success">
+              <span class="path1"></span>
+              <span class="path2"></span>
+              <span class="path3"></span>
+            </i>
+            {{ "DASHBOARD.ACTIONS.ASSIGN_CUSTOMER" | translate }}
+          </a>
+        </div>
       </div>
     </div>
   </div>
 </div>
-<!-- end::Actions Dropdown -->
+<!-- end::Dashboard Toolbar -->
 
-<!-- begin::Row-->
-<div class="row g-5 g-xl-8">
+<!-- begin::KPI Summary Row -->
+<app-kpi-cards [kpis]="kpis" [loading]="loadingKpis"></app-kpi-cards>
+<!-- end::KPI Summary Row -->
+
+<!-- begin::Row 1 — Revenue & Tickets / Orders -->
+<div class="row g-5 g-xl-8 mb-5">
   <div class="col-xl-6">
-    <app-charts-widget1 class="card card-xl-stretch mb-xl-8">
-    </app-charts-widget1>
+    <app-analytics-chart-card
+      [title]="'DASHBOARD.ANALYTICS.CHARTS.REVENUE_TICKETS' | translate"
+      [subtitle]="revenueSubtitle"
+      chartType="bar"
+      [categories]="revenueChart?.categories || []"
+      [series]="revenueChart?.series || []"
+      [colors]="revenueColors"
+      [currency]="revenueChart?.currency || activeCurrency"
+      [isCurrencySeries]="[true, false]"
+      [period]="revenuePeriod"
+      [loading]="loadingRevenue"
+      [error]="errorRevenue"
+      (periodChange)="onRevenuePeriodChange($event)"
+      (retry)="loadRevenueChart()"
+    ></app-analytics-chart-card>
   </div>
   <div class="col-xl-6">
-    <app-charts-widget2 class="card card-xl-stretch mb-5 mb-xl-8">
-    </app-charts-widget2>
+    <app-analytics-chart-card
+      [title]="'DASHBOARD.ANALYTICS.CHARTS.ORDERS' | translate"
+      [subtitle]="ordersSubtitle"
+      chartType="bar"
+      [categories]="ordersChart?.categories || []"
+      [series]="ordersChart?.series || []"
+      [colors]="ordersColors"
+      [isCurrencySeries]="[false, false]"
+      [period]="ordersPeriod"
+      [loading]="loadingOrders"
+      [error]="errorOrders"
+      (periodChange)="onOrdersPeriodChange($event)"
+      (retry)="loadOrdersChart()"
+    ></app-analytics-chart-card>
   </div>
 </div>
-<!-- end::Row-->
+<!-- end::Row 1 -->
 
-<!-- begin::Row-->
-<div class="row g-5 g-xl-8">
+<!-- begin::Row 2 — Sales Channels / Customer Growth -->
+<div class="row g-5 g-xl-8 mb-5">
   <div class="col-xl-6">
-    <app-charts-widget3 class="card card-xl-stretch mb-xl-8">
-    </app-charts-widget3>
+    <app-analytics-chart-card
+      [title]="'DASHBOARD.ANALYTICS.CHARTS.CHANNELS' | translate"
+      [subtitle]="channelsSubtitle"
+      chartType="area"
+      [categories]="channelsChart?.categories || []"
+      [series]="channelsChart?.series || []"
+      [colors]="channelsColors"
+      [currency]="channelsChart?.currency || activeCurrency"
+      [isCurrencySeries]="[true, true]"
+      [period]="channelsPeriod"
+      [loading]="loadingChannels"
+      [error]="errorChannels"
+      (periodChange)="onChannelsPeriodChange($event)"
+      (retry)="loadChannelsChart()"
+    ></app-analytics-chart-card>
   </div>
   <div class="col-xl-6">
-    <app-charts-widget4 class="card card-xl-stretch mb-5 mb-xl-8">
-    </app-charts-widget4>
+    <app-analytics-chart-card
+      [title]="'DASHBOARD.ANALYTICS.CHARTS.CUSTOMERS' | translate"
+      [subtitle]="customersSubtitle"
+      chartType="area"
+      [categories]="customersChart?.categories || []"
+      [series]="customersChart?.series || []"
+      [colors]="customersColors"
+      [isCurrencySeries]="[false]"
+      [period]="customersPeriod"
+      [loading]="loadingCustomers"
+      [error]="errorCustomers"
+      (periodChange)="onCustomersPeriodChange($event)"
+      (retry)="loadCustomersChart()"
+    ></app-analytics-chart-card>
   </div>
 </div>
-<!-- end::Row-->
+<!-- end::Row 2 -->
 
-<!-- begin::Row-->
+<!-- begin::Row 3 — Ticket Status / Top Routes -->
 <div class="row g-5 g-xl-8">
-  <div class="col-xl-6">
-    <app-charts-widget5 class="card card-xl-stretch mb-xl-8">
-    </app-charts-widget5>
+  <div class="col-xl-5">
+    <app-analytics-chart-card
+      [title]="'DASHBOARD.ANALYTICS.CHARTS.TICKET_STATUS' | translate"
+      [subtitle]="statusSubtitle"
+      chartType="donut"
+      [height]="300"
+      [donutLabels]="statusChart?.labels || []"
+      [donutValues]="statusChart?.counts || []"
+      [colors]="statusColors"
+      [period]="statusPeriod"
+      [loading]="loadingStatus"
+      [error]="errorStatus"
+      (periodChange)="onStatusPeriodChange($event)"
+      (retry)="loadStatusChart()"
+    ></app-analytics-chart-card>
   </div>
-  <div class="col-xl-6">
-    <app-charts-widget6 class="card card-xl-stretch mb-5 mb-xl-8">
-    </app-charts-widget6>
+  <div class="col-xl-7">
+    <app-top-routes-card
+      [routes]="topRoutes?.routes || []"
+      [currency]="topRoutes?.currency || activeCurrency"
+      [period]="topRoutesPeriod"
+      [loading]="loadingTopRoutes"
+      [error]="errorTopRoutes"
+      (periodChange)="onTopRoutesPeriodChange($event)"
+      (retry)="loadTopRoutes()"
+    ></app-top-routes-card>
   </div>
 </div>
-<!-- end::Row-->
-
-<!-- begin::Row-->
-<div class="row g-5 g-xl-8">
-  <div class="col-xl-6">
-    <app-charts-widget7 class="card card-xl-stretch mb-xl-8">
-    </app-charts-widget7>
-  </div>
-  <div class="col-xl-6">
-    <app-charts-widget8 class="card card-xl-stretch mb-5 mb-xl-8">
-    </app-charts-widget8>
-  </div>
-</div>
-<!-- end::Row-->
+<!-- end::Row 3 -->

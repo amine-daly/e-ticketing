@@ -725,6 +725,50 @@
     }
   },
   "DASHBOARD": {
+    "ANALYTICS": {
+      "TITLE": "Tableau de bord & Analytique",
+      "REFRESH": "Actualiser",
+      "LAST_UPDATED": "Mis à jour",
+      "LOADING": "Chargement des données...",
+      "EMPTY": "Aucune donnée pour cette période",
+      "ERROR": "Impossible de charger les données",
+      "RETRY": "Réessayer",
+      "PERIOD": {
+        "YEAR": "Année",
+        "MONTH": "Mois",
+        "WEEK": "Semaine"
+      },
+      "KPI": {
+        "REVENUE": "Chiffre d'affaires",
+        "TICKETS_SOLD": "Billets vendus",
+        "ORDERS": "Commandes confirmées",
+        "NEW_CUSTOMERS": "Nouveaux clients",
+        "ACTIVE_TRIPS": "Trajets actifs",
+        "CANCELLATION_RATE": "Taux d'annulation",
+        "PENDING_REFUNDS": "Remboursements en attente",
+        "VS_PREVIOUS_PERIOD": "vs période précédente"
+      },
+      "CHARTS": {
+        "REVENUE_TICKETS": "Revenus & Billets vendus",
+        "ORDERS": "Répartition des commandes",
+        "CHANNELS": "Canaux de vente",
+        "CUSTOMERS": "Croissance clients",
+        "TICKET_STATUS": "Statut des billets",
+        "TOP_ROUTES": "Meilleurs trajets",
+        "TOP_ROUTES_SUB": "Trajets les plus performants par billets vendus"
+      },
+      "UNITS": {
+        "TICKETS": "billets",
+        "CONFIRMED_ORDERS": "commandes confirmées",
+        "NEW_CUSTOMERS": "nouveaux clients",
+        "PENDING_REFUNDS": "remboursements en attente"
+      },
+      "TABLE": {
+        "ROUTE": "Trajet",
+        "TICKETS": "Billets",
+        "REVENUE": "Revenu"
+      }
+    },
     "ACTIONS": {
       "TITLE": "Actions",
       "ADD_CUSTOMER": "Ajouter un client",
